@@ -1,7 +1,6 @@
-import { getServerSession } from "next-auth";
 import { NextResponse, type NextRequest } from "next/server";
-import { authOptions } from "./authOptions";
 import { prisma } from "./db";
+import { getServerSessionForApp } from "./nextAuthSession";
 import { withPgConnectRetry } from "./prismaConnectRetry";
 import {
   ARENA_LIMITS,
@@ -46,7 +45,7 @@ export async function authorizeArenaRequest(
 ): Promise<ArenaUser | Response> {
   const rejected = await guardArenaRequest(req);
   if (rejected) return rejected;
-  const session = await getServerSession(authOptions);
+  const session = await getServerSessionForApp();
   if (!session?.user) {
     return NextResponse.json(
       { error: "Log in om GTA H3 te spelen" },

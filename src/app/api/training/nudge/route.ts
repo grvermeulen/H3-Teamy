@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import * as Sentry from "@sentry/nextjs";
-import { getServerSession } from "next-auth";
-import { authOptions } from "../../../../lib/authOptions";
+import { getServerSessionForApp } from "../../../../lib/nextAuthSession";
 import { getActiveUser } from "../../../../lib/activeUser";
 import { isDbUnavailableError } from "../../../../lib/dbUnavailableError";
 import { getUserProfile } from "../../../../lib/kv";
@@ -26,7 +25,7 @@ export const dynamic = "force-dynamic";
  */
 export async function GET(req: NextRequest): Promise<NextResponse> {
   try {
-    const session = await getServerSession(authOptions);
+    const session = await getServerSessionForApp();
     if (!session?.user) {
       return NextResponse.json({ nudge: null });
     }

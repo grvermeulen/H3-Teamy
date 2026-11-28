@@ -2,9 +2,8 @@ import { NextRequest } from "next/server";
 import * as Sentry from "@sentry/nextjs";
 import { Prisma } from "@prisma/client";
 import type { Session } from "next-auth";
-import { getServerSession } from "next-auth";
 import { prisma } from "./db";
-import { authOptions } from "./authOptions";
+import { getServerSessionForApp } from "./nextAuthSession";
 import { withPgConnectRetry } from "./prismaConnectRetry";
 import { isTransientPrismaConnectSentryNoise } from "./sentryTransientPrismaConnectNoise";
 import { USER_CORE_SELECT } from "./userPrismaSelect";
@@ -318,7 +317,7 @@ export async function getActiveUser(
   req: NextRequest,
 ): Promise<ActiveUserResult> {
   const cookieId = req.cookies.get("anon_id")?.value || null;
-  const session = await getServerSession(authOptions);
+  const session = await getServerSessionForApp();
   return withPgConnectRetry("getActiveUser", () =>
     resolveActiveUser(cookieId, session),
   );
