@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import * as Sentry from "@sentry/nextjs";
-import { getServerSession } from "next-auth";
-import { authOptions } from "../../../lib/authOptions";
+import { getServerSessionOrNull } from "../../../lib/serverSession";
 import { prisma } from "../../../lib/db";
 import { getActiveUser } from "../../../lib/activeUser";
 import { isDbUnavailableError } from "../../../lib/dbUnavailableError";
@@ -20,7 +19,7 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
   try {
     // Only show the tour to authenticated users — anon visitors don't have
     // a stable identity and shouldn't see app-update prompts.
-    const session = await getServerSession(authOptions);
+    const session = await getServerSessionOrNull();
     if (!session?.user) {
       return NextResponse.json({ show: false, version: APP_VERSION });
     }

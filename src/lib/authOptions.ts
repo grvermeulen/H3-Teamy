@@ -12,6 +12,7 @@ import {
 } from "./prismaConnectRetry";
 import { isTransientPrismaConnectSentryNoise } from "./sentryTransientPrismaConnectNoise";
 import { verifyPasskeyExchangeToken } from "./passkeyExchangeToken";
+import { resolveNextAuthSecret } from "./nextAuthSecret";
 import { USER_CORE_SELECT } from "./userPrismaSelect";
 
 function reportCredentialsAuthorizeError(
@@ -117,7 +118,7 @@ export const authOptions: NextAuthOptions = {
       },
     }),
   ],
-  secret: normalizeAuthEnv(process.env.NEXTAUTH_SECRET) || undefined,
+  secret: resolveNextAuthSecret(),
   callbacks: {
     async jwt({ token, user }) {
       if (user?.id) {

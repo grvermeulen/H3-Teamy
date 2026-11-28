@@ -7,6 +7,10 @@ import {
   flightRequestPartsFromNextRequest,
   shouldDropStaleFlightRouterStateTree,
 } from "./lib/middlewareRsc";
+import {
+  NEXT_AUTH_CALLBACK_COOKIE_NAMES,
+  shouldClearNextAuthCallbackCookie,
+} from "./lib/nextAuthCallbackCookie";
 
 /**
  * Zet een `anon_id`-cookie voor anonieme flows en verwijdert een stale
@@ -25,6 +29,13 @@ export function middleware(request: NextRequest): NextResponse {
   const response = NextResponse.next({
     request: { headers: requestHeaders },
   });
+
+  for (const name of NEXT_AUTH_CALLBACK_COOKIE_NAMES) {
+    const value = request.cookies.get(name)?.value;
+    if (value && shouldClearNextAuthCallbackCookie(request, value)) {
+      response.cookies.delete(name);
+    }
+  }
 
   const cookieName = "anon_id";
   const existing = request.cookies.get(cookieName)?.value;

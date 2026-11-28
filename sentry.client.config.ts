@@ -18,6 +18,7 @@ import {
   BENIGN_SERVICE_WORKER_SCRIPT_LOAD_FAILED_IGNORE_RE,
   shouldDropBenignServiceWorkerNoiseEvent,
 } from "@/lib/sentryBenignServiceWorkerNoise";
+import { shouldDropNextAuthConfigurationNoiseForSentry } from "@/lib/sentryNextAuthConfigurationNoise";
 
 /**
  * Parseert traces sample rate (0–1) uit env; default 0.1 voor productie.
@@ -58,6 +59,13 @@ Sentry.init({
       return null;
     }
     if (shouldDropBenignServiceWorkerNoiseEvent(event, hint)) {
+      return null;
+    }
+    if (
+      shouldDropNextAuthConfigurationNoiseForSentry(event, hint, {
+        clientSide: true,
+      })
+    ) {
       return null;
     }
     return event;

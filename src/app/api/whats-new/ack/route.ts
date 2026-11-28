@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import * as Sentry from "@sentry/nextjs";
-import { getServerSession } from "next-auth";
-import { authOptions } from "../../../../lib/authOptions";
+import { getServerSessionOrNull } from "../../../../lib/serverSession";
 import { prisma } from "../../../../lib/db";
 import { getActiveUser } from "../../../../lib/activeUser";
 import {
@@ -17,7 +16,7 @@ import { APP_VERSION } from "../../../../lib/version";
  */
 export async function POST(req: NextRequest): Promise<NextResponse> {
   try {
-    const session = await getServerSession(authOptions);
+    const session = await getServerSessionOrNull();
     if (!session?.user) {
       return NextResponse.json({ ok: false }, { status: 401 });
     }

@@ -1,6 +1,8 @@
 import * as Sentry from "@sentry/nextjs";
 import { isDbUnavailableSentryNoise } from "./lib/sentryDbUnavailableNoise";
 import { isNodeClientDisconnectWriteNoise } from "./lib/nodeClientDisconnectWriteNoise";
+import { isNextAuthConfigurationError } from "./lib/nextAuthConfigurationError";
+import { resolveNextAuthSecret } from "./lib/nextAuthSecret";
 import { isTransientPrismaConnectSentryNoise } from "./lib/sentryTransientPrismaConnectNoise";
 
 /**
@@ -35,6 +37,9 @@ export const onRequestError: typeof captureRequestError = (
     return;
   }
   if (isNodeClientDisconnectWriteNoise(args[0])) {
+    return;
+  }
+  if (resolveNextAuthSecret() && isNextAuthConfigurationError(args[0])) {
     return;
   }
   return captureRequestError(...args);
