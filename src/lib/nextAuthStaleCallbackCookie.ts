@@ -40,3 +40,42 @@ export function clearStaleNextAuthCallbackCookies(
     response.cookies.delete(name);
   }
 }
+
+/**
+ * Verwijdert stale/ongeldige callback-cookies uit de inkomende `Cookie`-header
+ * zodat NextAuth `assertConfig` ze niet meer op dezelfde request ziet.
+ *
+ * @param cookieHeader - Ruwe `Cookie`-requestheader.
+ * @param requestOrigin - Origin van het verzoek.
+ * @returns Gesaneerde header of `null` wanneer geen cookies overblijven.
+ */
+export function stripStaleNextAuthCallbackCookieHeader(
+  cookieHeader: string,
+  requestOrigin: string,
+): string | null {
+  const parts = cookieHeader.split(";").map((p) => p.trim()).filter(Boolean);
+  const kept: string[] = [];
+  for (const part of parts) {
+    const eq = part.indexOf("=");
+    if (eq <= 0) {
+      kept.push(part);
+      continue;
+    }
+    const name = part.slice(0, eq).trim();
+    let value = part.slice(eq + 1).trim();
+    try {
+      value = decodeURIComponent(value);
+    } catch {
+      /* raw */
+    }
+    if (
+      (CALLBACK_COOKIE_NAMES as readonly string[]).includes(name) &&
+      isStaleNextAuthCallbackCookie(value, requestOrigin)
+    ) {
+      continue;
+    }
+    kept.push(part);
+  }
+  if (kept.length === 0) return null;
+  return kept.join("; ");
+}
