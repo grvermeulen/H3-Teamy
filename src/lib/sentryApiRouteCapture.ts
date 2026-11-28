@@ -1,4 +1,6 @@
 import { isDbUnavailableError } from "./dbUnavailableError";
+import { isNextAuthConfigurationError } from "./nextAuthConfigurationError";
+import { resolveNextAuthSecret } from "./nextAuthSecret";
 import { isTransientPrismaConnectSentryNoise } from "./sentryTransientPrismaConnectNoise";
 
 /**
@@ -11,5 +13,8 @@ import { isTransientPrismaConnectSentryNoise } from "./sentryTransientPrismaConn
 export function shouldCaptureApiRouteException(error: unknown): boolean {
   if (isDbUnavailableError(error)) return false;
   if (isTransientPrismaConnectSentryNoise(error)) return false;
+  if (resolveNextAuthSecret() && isNextAuthConfigurationError(error)) {
+    return false;
+  }
   return true;
 }
