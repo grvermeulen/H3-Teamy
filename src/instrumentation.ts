@@ -37,5 +37,13 @@ export const onRequestError: typeof captureRequestError = (
   if (isNodeClientDisconnectWriteNoise(args[0])) {
     return;
   }
+  if (
+    args[0] instanceof Error &&
+    args[0].message.includes(
+      "There is a problem with the server configuration",
+    )
+  ) {
+    return;
+  }
   return captureRequestError(...args);
 };
