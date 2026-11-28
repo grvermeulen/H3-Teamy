@@ -1,4 +1,5 @@
 import { createHmac, timingSafeEqual } from "crypto";
+import { resolveAuthSecret } from "./authEnv";
 
 const TTL_MS = 90_000;
 
@@ -9,7 +10,7 @@ const TTL_MS = 90_000;
  * @returns Getekende base64url-string; leeg secret → lege string (alleen test/misconfig).
  */
 export function createPasskeyExchangeToken(userId: string): string {
-  const secret = process.env.NEXTAUTH_SECRET ?? "";
+  const secret = resolveAuthSecret() ?? "";
   if (!secret) return "";
   const exp = Date.now() + TTL_MS;
   const payload = Buffer.from(
@@ -27,7 +28,7 @@ export function createPasskeyExchangeToken(userId: string): string {
  * @returns `userId` of `null` bij ongeldige/expired token.
  */
 export function verifyPasskeyExchangeToken(token: string): string | null {
-  const secret = process.env.NEXTAUTH_SECRET ?? "";
+  const secret = resolveAuthSecret() ?? "";
   if (!secret || !token) return null;
   const dot = token.indexOf(".");
   if (dot <= 0) return null;

@@ -7,8 +7,9 @@ const { session, findUnique, checkLimit } = vi.hoisted(() => ({
   findUnique: vi.fn(),
   checkLimit: vi.fn(),
 }));
-vi.mock("next-auth", () => ({ getServerSession: session }));
-vi.mock("./authOptions", () => ({ authOptions: {} }));
+vi.mock("./nextAuthSession", () => ({
+  getServerSessionForApp: session,
+}));
 vi.mock("./db", () => ({ prisma: { user: { findUnique } } }));
 vi.mock("./rateLimit", async (original) => ({
   ...(await original<typeof import("./rateLimit")>()),

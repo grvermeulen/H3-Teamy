@@ -1,3 +1,4 @@
+import "./ensureNextAuthUrl";
 import type { NextAuthOptions } from "next-auth";
 import GoogleProvider from "next-auth/providers/google";
 import Credentials from "next-auth/providers/credentials";
@@ -12,7 +13,10 @@ import {
 } from "./prismaConnectRetry";
 import { isTransientPrismaConnectSentryNoise } from "./sentryTransientPrismaConnectNoise";
 import { verifyPasskeyExchangeToken } from "./passkeyExchangeToken";
+import { normalizeAuthEnv, resolveAuthSecret } from "./authEnv";
 import { USER_CORE_SELECT } from "./userPrismaSelect";
+
+export { normalizeAuthEnv } from "./authEnv";
 
 function reportCredentialsAuthorizeError(
   error: unknown,
@@ -33,14 +37,6 @@ function reportCredentialsAuthorizeError(
     tags: { context },
     extra: { prismaCode: code },
   });
-}
-
-/**
- * Normalizes dashboard-managed auth values, which can accidentally include
- * leading or trailing whitespace when pasted into a deployment environment.
- */
-export function normalizeAuthEnv(value: string | undefined): string {
-  return value?.trim() ?? "";
 }
 
 /**
@@ -117,7 +113,7 @@ export const authOptions: NextAuthOptions = {
       },
     }),
   ],
-  secret: normalizeAuthEnv(process.env.NEXTAUTH_SECRET) || undefined,
+  secret: resolveAuthSecret(),
   callbacks: {
     async jwt({ token, user }) {
       if (user?.id) {
