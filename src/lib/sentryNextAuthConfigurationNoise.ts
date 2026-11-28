@@ -1,5 +1,14 @@
 import type { Event, EventHint } from "@sentry/nextjs";
-import { isNextAuthConfigurationError } from "./nextAuthSession";
+
+const NEXTAUTH_CONFIGURATION_MARK =
+  "There is a problem with the server configuration";
+
+function isNextAuthConfigurationError(error: unknown): boolean {
+  return (
+    error instanceof Error &&
+    error.message.includes(NEXTAUTH_CONFIGURATION_MARK)
+  );
+}
 
 /**
  * Sentry-issue-titel voor NextAuth `assertConfig`-failures die als generieke
