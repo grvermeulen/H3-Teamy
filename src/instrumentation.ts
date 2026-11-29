@@ -2,6 +2,7 @@ import * as Sentry from "@sentry/nextjs";
 import { isDbUnavailableSentryNoise } from "./lib/sentryDbUnavailableNoise";
 import { isNodeClientDisconnectWriteNoise } from "./lib/nodeClientDisconnectWriteNoise";
 import { isTransientPrismaConnectSentryNoise } from "./lib/sentryTransientPrismaConnectNoise";
+import { isBenignRscConnectionClosedError } from "./lib/benignRscConnectionClosedError";
 
 /**
  * Next.js instrumentation hook: laadt runtime-specifieke Sentry-configuratie
@@ -37,11 +38,12 @@ export const onRequestError: typeof captureRequestError = (
   if (isNodeClientDisconnectWriteNoise(args[0])) {
     return;
   }
+  if (isBenignRscConnectionClosedError(args[0])) {
+    return;
+  }
   if (
     args[0] instanceof Error &&
-    args[0].message.includes(
-      "There is a problem with the server configuration",
-    )
+    args[0].message.includes("There is a problem with the server configuration")
   ) {
     return;
   }

@@ -74,6 +74,14 @@ jobs:
           SENTRY_RESOLVE_ISSUE_IDS: ${{ github.event_name == 'workflow_dispatch' && inputs.resolve_issue_ids || '' }}
         run: npx tsx scripts/sentry-resolve-nextauth-configuration.ts
 
+      - name: Resolve benign RSC Connection closed noise (Sentry)
+        env:
+          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
+          SENTRY_ORG: h3-teamy
+          SENTRY_PROJECT: javascript-nextjs
+          SENTRY_RESOLVE_ISSUE_IDS: ${{ github.event_name == 'workflow_dispatch' && inputs.resolve_issue_ids || '' }}
+        run: npx tsx scripts/sentry-resolve-benign-rsc-connection-closed.ts
+
       - name: Resolve transient Prisma connect noise (Sentry)
         env:
           SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}

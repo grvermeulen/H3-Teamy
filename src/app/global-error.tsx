@@ -3,6 +3,7 @@
 import * as Sentry from "@sentry/nextjs";
 import { useEffect, type ReactElement } from "react";
 import { isBenignTransientClientFetchError } from "@/lib/benignClientFetchErrors";
+import { isBenignRscConnectionClosedError } from "@/lib/benignRscConnectionClosedError";
 
 type GlobalErrorProps = {
   error: Error & { digest?: string };
@@ -18,7 +19,10 @@ export default function GlobalError({
   reset,
 }: GlobalErrorProps): ReactElement {
   useEffect(() => {
-    if (isBenignTransientClientFetchError(error)) {
+    if (
+      isBenignTransientClientFetchError(error) ||
+      isBenignRscConnectionClosedError(error)
+    ) {
       return;
     }
     Sentry.captureException(error);
