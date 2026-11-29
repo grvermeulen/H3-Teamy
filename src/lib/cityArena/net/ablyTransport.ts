@@ -9,6 +9,7 @@
 
 import * as Ably from "ably";
 import * as Sentry from "@sentry/nextjs";
+import { isBenignConnectionClosedNoise } from "@/lib/benignConnectionClosedErrors";
 import { RealtimeTokenResponseSchema } from "../../schemas/arena";
 import type { ArenaRoomTicket } from "./roomProtocol";
 import type {
@@ -106,7 +107,7 @@ async function tolerateGone(
 function wrapChannel(channel: Ably.RealtimeChannel): TransportChannel {
   let reported = false;
   const report = (error: unknown): void => {
-    if (reported) return;
+    if (reported || isBenignConnectionClosedNoise(error)) return;
     reported = true;
     Sentry.captureException(error, {
       tags: { area: "arena", kind: "channel-subscribe" },

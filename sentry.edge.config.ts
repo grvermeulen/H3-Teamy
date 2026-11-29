@@ -1,5 +1,6 @@
 import * as Sentry from "@sentry/nextjs";
 import { shouldDropBenignClientFetchNoiseEvent } from "@/lib/sentryBenignClientFetchNoise";
+import { shouldDropBenignConnectionClosedNoiseEvent } from "@/lib/sentryBenignConnectionClosedNoise";
 
 /** Parseert traces sample rate (0–1) uit edge-env; default 0.1. */
 function parseTracesSampleRate(): number {
@@ -17,6 +18,9 @@ Sentry.init({
 
   beforeSend(event, hint) {
     if (shouldDropBenignClientFetchNoiseEvent(event, hint)) {
+      return null;
+    }
+    if (shouldDropBenignConnectionClosedNoiseEvent(event, hint)) {
       return null;
     }
     return event;

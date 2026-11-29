@@ -14,6 +14,7 @@ import { shouldDropPgPoolNoiseForSentry } from "@/lib/sentryPgPoolNoise";
 import { shouldDropRedisNoiseForSentry } from "@/lib/sentryRedisNoise";
 import { shouldDropReportExtractProviderNoiseForSentry } from "@/lib/sentryReportExtractProviderNoise";
 import { shouldDropNextAuthConfigurationNoiseForSentry } from "@/lib/sentryNextAuthConfigurationNoise";
+import { shouldDropBenignConnectionClosedNoiseEvent } from "@/lib/sentryBenignConnectionClosedNoise";
 
 /** Parseert traces sample rate (0–1) uit server-env; default 0.1. */
 function parseTracesSampleRate(): number {
@@ -54,6 +55,9 @@ Sentry.init({
       return null;
     }
     if (shouldDropNextAuthConfigurationNoiseForSentry(event, hint)) {
+      return null;
+    }
+    if (shouldDropBenignConnectionClosedNoiseEvent(event, hint)) {
       return null;
     }
     return event;

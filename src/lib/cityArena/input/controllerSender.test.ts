@@ -8,6 +8,19 @@ import { createControllerSender } from "./controllerSender";
 vi.mock("@sentry/nextjs", () => ({ captureException: vi.fn() }));
 describe("input-only controller transmission", () => {
   beforeEach(() => vi.clearAllMocks());
+  it("does not report Ably connection closed to Sentry", async () => {
+    const channel = createMemoryTransport(
+      createMemoryHub(),
+      "controller",
+    ).channel("inputs");
+    vi.spyOn(channel, "publish").mockRejectedValue(
+      new Error("Connection closed"),
+    );
+    const sender = createControllerSender(channel);
+    sender.update(EMPTY_INPUT, 0);
+    await Promise.resolve();
+    expect(Sentry.captureException).not.toHaveBeenCalled();
+  });
   it("stops publishing and ignores pending rejections when the room closes", async () => {
     const channel = createMemoryTransport(
       createMemoryHub(),

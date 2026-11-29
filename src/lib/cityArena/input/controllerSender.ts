@@ -1,4 +1,5 @@
 import * as Sentry from "@sentry/nextjs";
+import { isBenignConnectionClosedNoise } from "@/lib/benignConnectionClosedErrors";
 import { EMPTY_INPUT, type WorldInput } from "../sim/types";
 import type { TransportChannel } from "../net/transport";
 import { encodeInput } from "../net/wire";
@@ -25,7 +26,9 @@ export function createControllerSender(
     void channel
       .publish("input", encodeInput(seq, input))
       .catch((error: unknown) => {
-        if (reported || stopped) return;
+        if (reported || stopped || isBenignConnectionClosedNoise(error)) {
+          return;
+        }
         reported = true;
         Sentry.captureException(error, {
           tags: { area: "arena", kind: "controller-input" },
