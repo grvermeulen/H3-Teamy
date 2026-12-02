@@ -112,7 +112,7 @@
     "eslint-config-next": "16.4.6",
     "husky": "^9.1.6",
     "jsdom": "^31.0.1",
-    "osm2geojson-lite": "2.4.0",
+    "osm2geojson-lite": "3.0.0",
     "prettier": "^3.10.1",
     "ts-node": "^10.9.2",
     "tsx": "^4.23.15",
