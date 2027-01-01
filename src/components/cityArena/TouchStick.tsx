@@ -41,12 +41,26 @@ function localPoint(
 
 /**
  * Captures the pointer on the element it went down on, so a drag past its edge keeps tracking.
+ * Capture is best-effort: jsdom 31.1+ and browsers throw `NotFoundError` when that pointer is
+ * not active, and the drag still works while the finger stays on the element.
  *
  * @param event - The pointer-down event.
  */
 export function capturePointer(event: ReactPointerEvent<Element>): void {
-  if (typeof event.currentTarget.setPointerCapture === "function") {
+  if (typeof event.currentTarget.setPointerCapture !== "function") return;
+  try {
     event.currentTarget.setPointerCapture(event.pointerId);
+  } catch (error: unknown) {
+    // jsdom's DOMException is not instanceof the test realm's Error.
+    if (
+      typeof error === "object" &&
+      error !== null &&
+      "name" in error &&
+      error.name === "NotFoundError"
+    ) {
+      return;
+    }
+    throw error;
   }
 }
 
