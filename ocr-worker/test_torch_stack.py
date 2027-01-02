@@ -7,7 +7,7 @@ class TestTorchStackImports:
     def test_torch_import_and_version(self):
         import torch as torch_mod
 
-        assert torch_mod.__version__.startswith("2.15")
+        assert torch_mod.__version__.startswith("2.16")
 
     def test_torchvision_import(self):
         import torchvision
