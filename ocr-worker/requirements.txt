@@ -9,6 +9,6 @@ torchaudio==2.11.1+cpu
 
 easyocr==1.7.2
 opencv-python-headless==5.1.0.95
-numpy==2.5.5
+numpy==2.6.0
 python-multipart==0.0.37
 
